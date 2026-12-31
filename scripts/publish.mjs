@@ -22,6 +22,8 @@ const {
   courses,
   exercises,
   images,
+  stations,
+  parseMovements,
   renderNote,
   noteFor,
 } = require('../dist-ssr/routes.cjs');
@@ -62,7 +64,8 @@ const layout = (html) =>
   '</main>';
 const paths = new Set(),
   titles = new Set();
-for (const dir of ['exercise', 'courses', 'sitemap', 'blog']) await mkdir('dist/' + dir, { recursive: true });
+for (const dir of ['exercise', 'courses', 'sitemap', 'blog', 'blog-index'])
+  await mkdir('dist/' + dir, { recursive: true });
 async function save(path, meta, body, directory = false) {
   if (paths.has(path) || !/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)?)?$/.test(path) || meta.url !== base + path)
     throw Error('Invalid path ' + path);
@@ -78,6 +81,7 @@ async function save(path, meta, body, directory = false) {
     ...meta.schema,
   };
   const head =
+    (meta.solar ? '<link rel="stylesheet" href="/daylight.css">' : '') +
     '<title>' +
     esc(meta.title) +
     '</title><meta name="description" content="' +
@@ -121,7 +125,7 @@ for (const [path] of main) {
   console.log('Building', path);
   await save(path, describe(path), renderPage(path));
 }
-const journal = await publishJournal({ save, base, exercises, images, noteFor });
+const journal = await publishJournal({ save, base, exercises, images, noteFor, stations, parseMovements });
 await publishChoices({ save, base });
 main.push(['/blog', 'Practice journal'], ['/yoga-for', 'Questions to ask before class']);
 for (const c of courses) {

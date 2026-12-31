@@ -1,0 +1,137 @@
+.opening .solar {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  min-width: 0;
+  margin: auto;
+  border-radius: 22px;
+}
+.prose table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: clamp(14px, 2.7vw, 16px);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  margin: 24px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.prose caption {
+  text-align: left;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.prose :is(th, td) {
+  padding: 10px clamp(5px, 2vw, 18px);
+  text-align: inherit;
+}
+.prose tr > :first-child {
+  text-align: left;
+}
+.prose thead {
+  background: var(--ink);
+  color: white;
+}
+.prose tbody tr:nth-child(even) {
+  background: var(--light);
+}
+.daytool {
+  padding: clamp(16px, 4vw, 30px);
+  margin: 32px 0;
+  color: var(--ink);
+  background: var(--light);
+  border-radius: 20px;
+  font-size: 16px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.daytool fieldset,
+.daytool legend {
+  border: 0;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+}
+.daytool legend {
+  font:
+    480 clamp(23px, 4vw, 30px)/1.2 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.03em;
+}
+.daytool p {
+  margin: 10px 0 18px;
+}
+.day-fields {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.9fr;
+  gap: 12px;
+}
+.daytool label {
+  margin: 0;
+  min-width: 0;
+  font-size: 14px;
+}
+.daytool input,
+.daytool select {
+  display: block;
+  background: white;
+  color: var(--ink);
+  font:
+    450 16px/1.35 Inter,
+    Arial,
+    sans-serif;
+  margin-top: 6px;
+  padding: 8px;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  border: 1px solid #88998b;
+  border-radius: 10px;
+}
+.day-result {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #bdcbbf;
+}
+.day-result small {
+  color: #485e55;
+}
+.day-result p {
+  margin: 6px 0 12px;
+}
+.daytool button {
+  margin-top: 14px;
+  color: white;
+  background: var(--ink);
+  min-height: 44px;
+}
+.daytool button:hover {
+  background: #326050;
+}
+@media (max-width: 590px) {
+  .day-fields {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .day-fields label:first-child {
+    grid-column: 1 / -1;
+  }
+  .prose :is(th, td) {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 390px) {
+  .day-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .prose table {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .prose :is(th, td) {
+    padding-inline: 3px;
+  }
+}

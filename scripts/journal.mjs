@@ -1,3 +1,5 @@
+import { daylightStories } from './daylight.mjs';
+import { workshops } from './workshops.mjs';
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 
 const safe = (value) =>
@@ -63,7 +65,7 @@ const pictures = [
     'courseFoundations',
   ],
 ];
-export async function publishJournal({ save, base, exercises, images, noteFor }) {
+export async function publishJournal({ save, base, exercises, images, noteFor, stations, parseMovements }) {
   const stories = [];
   for (const [i, [key, group]] of series.entries()) {
     const items = JSON.parse((await readFile('src/data/' + key + 'Stories.json', 'utf8')).replace(/^\uFEFF/, ''));
@@ -84,6 +86,104 @@ export async function publishJournal({ save, base, exercises, images, noteFor })
         .split(/\s+/).length;
       stories.push({ ...s, group, picture, path: '/blog/' + s.slug, minutes: Math.ceil(words / 205) });
     }
+  }
+  const collections = [
+    [
+      '/blog-index/cities',
+      'Local yoga guides',
+      daylightStories(images),
+      'Compare sunrise, sunset and class times by city.',
+    ],
+    [
+      '/blog-index/workshops',
+      'Movement workshops',
+      await workshops({ stations, parseMovements, images }),
+      'Explore technique, common mistakes and practical adjustments.',
+    ],
+  ];
+  const moreArticles = [];
+  for (const [path, title, items, summary] of collections) {
+    const groups = new Map();
+    for (const s of items) {
+      const words = s.sections
+        .flatMap((t) => t.paragraphs)
+        .join(' ')
+        .trim()
+        .split(/\s+/).length;
+      if (!s.picture || words < 300 || !s.keywords.length || !s.links.length)
+        throw Error('Review ' + s.slug + ' ' + words);
+      s.minutes = Math.ceil(words / 205);
+      s.path = '/blog/' + s.slug;
+      s.archive = path;
+      s.archiveName = title;
+      s.words = words;
+      const key = s.visual ? s.topic.split(' · ')[1] : s.topic;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(s);
+      moreArticles.push(s);
+    }
+    const contents = [...groups]
+      .sort(([a], [b]) => (a === 'India' ? -1 : b === 'India' ? 1 : a.localeCompare(b, 'en')))
+      .map(
+        ([label, entries]) =>
+          '<section><h2>' +
+          safe(label) +
+          '</h2><ul>' +
+          entries
+            .sort((a, b) => (a.visual ? a.topic : a.title).localeCompare(b.visual ? b.topic : b.title, 'en'))
+            .map((s) => '<li>' + link(s.path, s.visual ? s.topic.split(' · ')[0] : s.title) + '</li>')
+            .join('') +
+          '</ul></section>',
+      )
+      .join('');
+    await save(
+      path,
+      { title: title + ' | GlobalYogaCourse journal', summary, url: base + path },
+      header +
+        '<main id="read" class="archive"><a href="/blog">← Practice journal</a><h1>' +
+        title +
+        '</h1><p>' +
+        items.length +
+        ' articles. ' +
+        summary +
+        '</p><label hidden>Find an article<input type="search" placeholder="Search by ' +
+        (path.endsWith('cities') ? 'city or country' : 'topic or movement') +
+        '"></label><p role="status"></p>' +
+        contents +
+        '</main>' +
+        footer +
+        '<script src="/archive.js" defer></script>',
+      true,
+    );
+  }
+  const all = [...stories, ...moreArticles];
+  if (new Set(moreArticles.map((s) => s.keywords[0].toLowerCase())).size !== moreArticles.length)
+    throw Error('Repeated primary keyword');
+  if (new Set(moreArticles.map((s) => s.summary)).size !== moreArticles.length) throw Error('Repeated summary');
+  await writeFile(
+    'dist/article-index.json',
+    JSON.stringify(moreArticles.map((s) => [s.slug, s.title, s.topic, s.keywords.join(' ')])),
+  );
+  const shelves =
+    '<div class="shelves">' +
+    collections
+      .map(
+        ([path, title, items, summary]) =>
+          '<a href="' +
+          path +
+          '"><span class="meta">' +
+          items.length +
+          ' articles</span><h2>' +
+          title +
+          ' ↗</h2><span>' +
+          summary +
+          '</span></a>',
+      )
+      .join('') +
+    '</div>';
+  const paths = new Set([...all.map((s) => s.path), ...exercises.map((e) => '/exercise/' + e.id)]);
+  for (const article of moreArticles) {
+    for (const ref of article.links) if (!paths.has(ref.path)) throw Error('Broken article link ' + ref.path);
   }
   const assets = await readdir('dist/assets');
   const fonts = ['inter', 'fraunces'].map((f) => {
@@ -149,12 +249,15 @@ export async function publishJournal({ save, base, exercises, images, noteFor })
       },
     },
     header +
-      '<main id="read"><section class="intro"><div><span class="meta">Yoga blog</span><h1>The practice journal</h1><p>Ideas for the space you have and the time you can spare.</p></div><label hidden for="query">Search articles and ' +
+      '<main id="read"><section class="intro"><div><span class="meta">Yoga blog · ' +
+      all.length.toLocaleString('en-US') +
+      ' articles</span><h1>The practice journal</h1><p>Ideas for the space you have and the time you can spare.</p></div><label hidden for="query">Search articles and ' +
       index.length.toLocaleString('en-US') +
       ' practice guides<input type="search" placeholder="Try Mumbai, Tadasana or chair" id="query"></label></section>' +
+      shelves +
       '<div id="filters" hidden><button aria-pressed="true">All topics</button>' +
       series.map(([, title]) => '<button aria-pressed="false">' + title + '</button>').join('') +
-      '<button aria-pressed="false" id="notes">Practice notes</button></div><p id="status" role="status"></p><section id="matches" hidden><h2>Practice guides</h2><div id="results"></div><button id="more">Show more guides</button></section><div class="grid">' +
+      '<button aria-pressed="false" id="notes">Practice notes</button></div><p id="status" role="status"></p><section id="articles" hidden><h2>From the collections</h2><div></div><button>More articles</button></section><section id="matches" hidden><h2>Practice guides</h2><div id="results"></div><button id="more">Show more guides</button></section><div class="grid">' +
       stories.map(card).join('') +
       '</div><aside><h2>From the library</h2><p>Browse step-by-step exercises and two-movement sequences with practice notes.</p>' +
       link('/exercises', 'Find a guide →') +
@@ -164,12 +267,14 @@ export async function publishJournal({ save, base, exercises, images, noteFor })
       '<script src="/journal.js" defer></script>',
     true,
   );
-  for (const s of stories) {
-    const similar = stories
-      .filter((t) => t !== s)
+  for (const s of all) {
+    const similar = (s.archive ? moreArticles.filter((t) => s.archive === t.archive) : stories)
+      .filter((t) => t !== s && !s.links.some((l) => l.path === t.path))
       .map((t) => ({
         t,
         score:
+          (s.visual && t.topic.split(' · ')[1] === s.topic.split(' · ')[1] ? 4 : 0) +
+          (s.recommendations?.includes(t.path) ? 10 : 0) +
           (t.topic === s.topic ? 5 : 0) +
           (t.group === s.group ? 2 : 0) +
           t.links.filter((a) => s.links.some((b) => a.path === b.path)).length +
@@ -183,11 +288,19 @@ export async function publishJournal({ save, base, exercises, images, noteFor })
         '</section>'
       : '';
     const content = s.sections
-      .map((t) => '<h2>' + safe(t.heading) + '</h2>' + t.paragraphs.map((p) => '<p>' + safe(p) + '</p>').join(''))
+      .map(
+        (t) =>
+          '<h2>' +
+          safe(t.heading) +
+          '</h2>' +
+          t.paragraphs.map((p) => '<p>' + safe(p) + '</p>').join('') +
+          (t.extra || ''),
+      )
       .join('');
     await save(
       s.path,
       {
+        solar: Boolean(s.visual),
         title: s.title + ' | GlobalYogaCourse',
         summary: s.summary,
         url: base + s.path,
@@ -195,6 +308,8 @@ export async function publishJournal({ save, base, exercises, images, noteFor })
         schema: {
           '@type': 'BlogPosting',
           headline: s.title,
+          wordCount: s.words,
+          isPartOf: { '@type': 'Blog', url: base + '/blog' },
           mainEntityOfPage: base + s.path,
           articleSection: s.topic,
           keywords: s.keywords,
@@ -204,7 +319,9 @@ export async function publishJournal({ save, base, exercises, images, noteFor })
         },
       },
       header +
-        '<main id="read"><article><div class="opening"><div><a href="/blog">← Practice journal</a><span class="meta">' +
+        '<main id="read"><article><div class="opening"><div>' +
+        link(s.archive || '/blog', '← ' + (s.archiveName || 'Practice journal')) +
+        '<span class="meta">' +
         safe(s.group) +
         ' / ' +
         safe(s.topic) +
@@ -215,7 +332,7 @@ export async function publishJournal({ save, base, exercises, images, noteFor })
         '</h1><p>' +
         safe(s.summary) +
         '</p></div>' +
-        cover(s) +
+        (s.visual || cover(s)) +
         '</div><div class="prose">' +
         content +
         sources +
@@ -228,5 +345,6 @@ export async function publishJournal({ save, base, exercises, images, noteFor })
       true,
     );
   }
-  return stories.map((s) => [s.path, s.title]);
+  console.log('Journal articles', all.length);
+  return [...collections.map(([path, title]) => [path, title]), ...stories.map((s) => [s.path, s.title])];
 }

@@ -57,6 +57,25 @@
     }
     more.hidden = shown >= hits.length;
   }
+  const panel = $('#articles'),
+    shelf = $('#articles div'),
+    nextArticles = $('#articles button');
+  let library,
+    found = [],
+    cursor = 0;
+  function renderArticles() {
+    const first = cursor;
+    for (const [slug, title] of found.slice(cursor, cursor + 8)) {
+      const a = document.createElement('a');
+      a.href = '/blog/' + slug;
+      a.textContent = title;
+      shelf.append(a);
+      cursor++;
+    }
+    if (first) shelf.children[first]?.focus();
+    nextArticles.hidden = cursor >= found.length;
+  }
+  nextArticles.addEventListener('click', renderArticles);
   async function refresh() {
     const ticket = ++request,
       words = normal(query.value).split(' ').filter(Boolean);
@@ -66,6 +85,9 @@
       c.hidden = Boolean(group && group !== c.dataset.series) || !hit(corpus[i]);
       if (!c.hidden) count++;
     });
+    panel.hidden = true;
+    shelf.replaceChildren();
+    cursor = 0;
     matches.hidden = true;
     results.replaceChildren();
     shown = 0;
@@ -86,6 +108,22 @@
           return r.json();
         })
         .then((rows) => rows.map((row, i) => [...row.slice(0, 3), normal(row.join(' ')), i]));
+      if (!reading) {
+        library ??= fetch('/article-index.json')
+          .then((r) => {
+            if (!r.ok) throw Error();
+            return r.json();
+          })
+          .then((rows) => rows.map((row) => [row[0], row[1], normal(row.join(' '))]));
+        const list = await library;
+        if (ticket !== request) return;
+        found = list.filter((r) => hit(r[2]));
+        if (found.length) {
+          count += found.length;
+          panel.hidden = false;
+          renderArticles();
+        }
+      }
       const data = await catalog;
       if (ticket !== request) return;
       if (reading && !noteData) {
@@ -100,7 +138,9 @@
       status.textContent =
         !count && !hits.length
           ? 'No results. Try a shorter phrase like “desk” or “chair”.'
-          : intro +
+          : count +
+            ' article' +
+            (count === 1 ? '' : 's') +
             ' · ' +
             hits.length.toLocaleString('en-US') +
             ' practice guide' +
@@ -115,8 +155,9 @@
       if (hits.length) show();
     } catch {
       catalog = null;
+      library = null;
       if (ticket === request)
-        status.textContent = intro + ' · Guide search unavailable. Browse the exercise library instead.';
+        status.textContent = intro + ' · Some search results are unavailable. Browse the collections above.';
     }
   }
   more.addEventListener('click', show);

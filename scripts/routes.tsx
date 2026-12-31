@@ -72,4 +72,5 @@ export function renderNote(e: Exercise) {
 }
 
 export { noteFor } from '@/components/PracticeNote';
+export { stations, parseMovements } from '@/data/movementCues';
 export { images } from '@/data/images';
