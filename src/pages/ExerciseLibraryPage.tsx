@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ExerciseCard } from '@/components/ExerciseCard';
 import { PageHeader, EmptyState } from '@/components/Shared';
@@ -26,6 +26,14 @@ const guided = all.filter(isSequence).length;
 
 export function ExerciseLibraryPage() {
   const [params, setParams] = useSearchParams();
+  // Most visits continue to the timer. Warm its module once the list has painted.
+  useEffect(() => {
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const handle = window.setTimeout(() => {
+      void import('./ExerciseDetailPage').catch(() => {});
+    }, 350);
+    return () => window.clearTimeout(handle);
+  }, []);
   const saved = params.get('saved') === '1';
   const search = params.get('q') || '';
   const kind = params.get('kind');

@@ -19,12 +19,12 @@ const KEYS = {
 };
 
 function read<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') return fallback;
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return fallback;
     const value = JSON.parse(raw);
-    if (!value || typeof value !== 'object' || Array.isArray(fallback) !== Array.isArray(value))
-      return fallback;
+    if (!value || typeof value !== 'object' || Array.isArray(fallback) !== Array.isArray(value)) return fallback;
     if (Array.isArray(value)) {
       const ids = key === KEYS.favorites || key === KEYS.recent;
       return value.filter((row) => (ids ? typeof row === 'string' : row && typeof row === 'object')) as T;

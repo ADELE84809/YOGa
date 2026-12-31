@@ -14,6 +14,28 @@ await build({
 });
 const { fixed, base, describe, renderPage, courses, exercises } = require('../dist-ssr/routes.cjs');
 const shell = await readFile('dist/index.html', 'utf8');
+const manifest = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'));
+const warm = new Map();
+for (const [route, page] of Object.entries({
+  '/': 'HomePage',
+  '/exercises': 'ExerciseLibraryPage',
+  '/exercise/': 'ExerciseDetailPage',
+  '/courses': 'CoursePages',
+})) {
+  const resources = new Set();
+  function add(key) {
+    if (resources.has(key) || key === 'index.html') return;
+    resources.add(key);
+    for (const dep of manifest[key].imports || []) add(dep);
+  }
+  add('src/pages/' + page + '.tsx');
+  warm.set(
+    route,
+    [...resources]
+      .map((key) => '<link rel="modulepreload" crossorigin href="/' + manifest[key].file + '">')
+      .join(''),
+  );
+}
 const esc = (v) =>
   String(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const a = (path, label) => '<a href="' + esc(path) + '">' + esc(label) + '</a>';
@@ -59,7 +81,10 @@ async function save(path, meta, body, directory = false) {
     JSON.stringify(schema).replaceAll('<', '\\u003c') +
     '</script>';
   const html = (directory ? directoryShell : shell)
-    .replace('<title>GlobalYogaCourse</title>', () => head)
+    .replace(
+      '<title>GlobalYogaCourse</title>',
+      () => head + (warm.get(path.startsWith('/exercise/') ? '/exercise/' : path) || ''),
+    )
     .replace('<div id="root"></div>', () => '<div id="root">' + body + '</div>');
   if (!html.includes('rel="canonical"') || !html.includes('<h1')) throw Error('Missing content ' + path);
   await writeFile(path === '/' ? 'dist/index.html' : 'dist' + path + '.html', html);

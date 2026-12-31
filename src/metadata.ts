@@ -108,6 +108,8 @@ export function describe(path: string, ex?: Exercise, course?: Course) {
   };
 }
 export async function updateHead(path: string, signal: AbortSignal) {
+  if (signal.aborted || document.querySelector('link[rel=canonical]')?.getAttribute('href') === base + path)
+    return;
   const exercise = path.startsWith('/exercise/')
     ? (await import('./services/exerciseService')).getExerciseById(path.slice(10).replace(/%20/g, ' '))
     : undefined;
