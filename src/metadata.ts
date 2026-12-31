@@ -1,6 +1,6 @@
 import type { Course, Exercise } from './data/types';
 
-export const base = 'https://globalyogacourse-studio.vercel.app';
+export const base = 'https://globalyogacourse.com';
 export const fixed: Record<string, [string, string]> = {
   '/': [
     'Yoga, mobility and mindful movement',
