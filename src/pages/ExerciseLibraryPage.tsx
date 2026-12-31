@@ -11,7 +11,7 @@ import {
   getAllExercises,
 } from '@/services/exerciseService';
 import { storage } from '@/services/storageService';
-import { ArrowLeft, ArrowRight, Bookmark, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, Search, SlidersHorizontal, X } from 'lucide-react';
 
 const size = 24;
 const options = [
@@ -42,7 +42,11 @@ export function ExerciseLibraryPage() {
   const goal = params.get('goal') || '';
   const bodyArea = params.get('bodyArea') || '';
   const maxDuration = Number(params.get('maxDuration')) || undefined;
-  const [filters, setFilters] = useState(Boolean(category || difficulty || goal || bodyArea || maxDuration));
+  const [filters, setFilters] = useState(false);
+  const activeFilters = [
+    ...options.map(([key, label]) => ({ key, label, value: params.get(key) })),
+    { key: 'maxDuration', label: 'Duration', value: maxDuration ? 'Up to ' + maxDuration / 60 + ' min' : '' },
+  ].filter((filter) => filter.value);
   const resultsTop = useRef<HTMLDivElement>(null);
   const results = useMemo(() => {
     const favorites = saved ? new Set(storage.getFavorites()) : null;
@@ -104,6 +108,7 @@ export function ExerciseLibraryPage() {
           >
             <SlidersHorizontal size={18} />
             <span className="hidden sm:inline">Filters</span>
+            {activeFilters.length > 0 && <span className="text-xs font-semibold">{activeFilters.length}</span>}
           </button>
           <button
             aria-label="Saved only"
@@ -142,13 +147,29 @@ export function ExerciseLibraryPage() {
                 onChange={(e) => update('maxDuration', e.target.value)}
               >
                 <option value="">Any length</option>
-                {[1, 3, 5, 10, 15].map((n) => (
+                {[1, 2, 5].map((n) => (
                   <option value={n * 60} key={n}>
                     Up to {n} min
                   </option>
                 ))}
               </select>
             </label>
+          </div>
+        )}
+        {!filters && activeFilters.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-3">
+            {activeFilters.map(({ key, label, value }) => (
+              <button
+                key={key}
+                type="button"
+                className="inline-flex gap-2 items-center rounded-full px-3 py-2 bg-sage-100 text-sage-800 text-sm hover:bg-sage-200"
+                aria-label={'Remove ' + label.toLowerCase() + ' filter ' + value}
+                onClick={() => update(key, '')}
+              >
+                {value}
+                <X size={14} />
+              </button>
+            ))}
           </div>
         )}
         <div className="flex items-center gap-2 sm:gap-4 flex-wrap py-4 text-sm">
@@ -202,7 +223,7 @@ export function ExerciseLibraryPage() {
           />
         ) : (
           <>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="exercise-grid grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {results.slice(start, start + size).map((ex) => (
                 <ExerciseCard exercise={ex} key={ex.id} />
               ))}

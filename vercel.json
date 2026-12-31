@@ -3,5 +3,152 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/yoga",
+      "destination": "/exercises",
+      "permanent": true
+    },
+    {
+      "source": "/yoga/seated-spinal-twist-movement%20break",
+      "destination": "/exercise/seated-spinal-twist",
+      "permanent": true
+    },
+    {
+      "source": "/yoga/seated-spinal-twist-movement%20break/:section",
+      "destination": "/exercise/seated-spinal-twist",
+      "permanent": true
+    },
+    {
+      "source": "/yoga/:slug",
+      "destination": "/exercise/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/yoga/:slug/:section",
+      "destination": "/exercise/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/back-pain-low",
+      "destination": "/yoga-for#back-pain-low",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/back-pain-upper",
+      "destination": "/yoga-for#back-pain-upper",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/sciatica",
+      "destination": "/yoga-for#sciatica",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/herniated-disc",
+      "destination": "/yoga-for#herniated-disc",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/neck-pain",
+      "destination": "/yoga-for#neck-pain",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/shoulder-pain",
+      "destination": "/yoga-for#shoulder-pain",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/knee-pain",
+      "destination": "/yoga-for#knee-pain",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/hip-pain",
+      "destination": "/yoga-for#hip-pain",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/arthritis",
+      "destination": "/yoga-for#arthritis",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/osteoporosis",
+      "destination": "/yoga-for#osteoporosis",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/plantar-fasciitis",
+      "destination": "/yoga-for#plantar-fasciitis",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/carpal-tunnel",
+      "destination": "/yoga-for#carpal-tunnel",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/tennis-elbow",
+      "destination": "/yoga-for#tennis-elbow",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/fibromyalgia",
+      "destination": "/yoga-for#fibromyalgia",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/chronic-fatigue",
+      "destination": "/yoga-for#chronic-fatigue",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/migraines",
+      "destination": "/yoga-for#migraines",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/headaches-tension",
+      "destination": "/yoga-for#headaches-tension",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/insomnia",
+      "destination": "/yoga-for#insomnia",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/sleep-apnea",
+      "destination": "/yoga-for#sleep-apnea",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/anxiety",
+      "destination": "/yoga-for#anxiety",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/depression",
+      "destination": "/yoga-for#depression",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/stress",
+      "destination": "/yoga-for#stress",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/burnout",
+      "destination": "/yoga-for#burnout",
+      "permanent": true
+    },
+    {
+      "source": "/yoga-for/ptsd",
+      "destination": "/yoga-for#ptsd",
+      "permanent": true
+    }
+  ]
 }

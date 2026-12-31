@@ -1,3 +1,5 @@
+import { publishJournal } from './journal.mjs';
+import { publishChoices } from './choices.mjs';
 import { build } from 'esbuild';
 import { createRequire } from 'node:module';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -12,7 +14,16 @@ await build({
   jsx: 'automatic',
   alias: { '@': './src' },
 });
-const { fixed, base, describe, renderPage, courses, exercises } = require('../dist-ssr/routes.cjs');
+const {
+  fixed,
+  base,
+  describe,
+  renderPage,
+  courses,
+  exercises,
+  images,
+  renderNote,
+} = require('../dist-ssr/routes.cjs');
 const shell = await readFile('dist/index.html', 'utf8');
 const manifest = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'));
 const warm = new Map();
@@ -50,7 +61,7 @@ const layout = (html) =>
   '</main>';
 const paths = new Set(),
   titles = new Set();
-for (const dir of ['exercise', 'courses', 'sitemap']) await mkdir('dist/' + dir, { recursive: true });
+for (const dir of ['exercise', 'courses', 'sitemap', 'blog']) await mkdir('dist/' + dir, { recursive: true });
 async function save(path, meta, body, directory = false) {
   if (paths.has(path) || !/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)?)?$/.test(path) || meta.url !== base + path)
     throw Error('Invalid path ' + path);
@@ -63,6 +74,7 @@ async function save(path, meta, body, directory = false) {
     name: meta.title,
     url: meta.url,
     description: meta.summary,
+    ...meta.schema,
   };
   const head =
     '<title>' +
@@ -77,10 +89,24 @@ async function save(path, meta, body, directory = false) {
     esc(meta.title) +
     '"><meta property="og:description" content="' +
     esc(meta.summary) +
-    '"><meta property="og:type" content="website"><script type="application/ld+json" data-schema>' +
+    '"><meta property="og:type" content="' +
+    (meta.schema?.['@type'] === 'BlogPosting' ? 'article' : 'website') +
+    '">' +
+    (meta.image
+      ? '<meta property="og:image" content="' +
+        esc(meta.image) +
+        '"><meta name="twitter:card" content="summary_large_image">'
+      : '') +
+    '<script type="application/ld+json" data-schema>' +
     JSON.stringify(schema).replaceAll('<', '\\u003c') +
     '</script>';
-  const html = (directory ? directoryShell : shell)
+  const html = (
+    directory
+      ? path.startsWith('/blog')
+        ? directoryShell.replace('/directory.css', '/journal.css')
+        : directoryShell
+      : shell
+  )
     .replace(
       '<title>GlobalYogaCourse</title>',
       () => head + (warm.get(path.startsWith('/exercise/') ? '/exercise/' : path) || ''),
@@ -94,6 +120,9 @@ for (const [path] of main) {
   console.log('Building', path);
   await save(path, describe(path), renderPage(path));
 }
+const journal = await publishJournal({ save, base, exercises, images });
+await publishChoices({ save, base });
+main.push(['/blog', 'Practice journal'], ['/yoga-for', 'Questions to ask before class']);
 for (const c of courses) {
   const path = '/courses/' + c.id;
   main.push([path, c.title]);
@@ -123,6 +152,7 @@ for (const e of exercises) {
     '</p><p class="mt-4">' +
     esc(e.safetyNotes) +
     '</p>' +
+    renderNote(e) +
     (related.length ? '<h2 class="text-xl mt-6">Related exercises</h2>' + list(related) : '') +
     '<p class="mt-6">' +
     a('/sitemap', 'All exercises') +
@@ -178,6 +208,8 @@ await save(
       a('/sitemap.xml', 'XML sitemap') +
       '</p><h2>Practice tools and courses</h2>' +
       list(main) +
+      '<h2>Journal articles</h2>' +
+      list(journal) +
       '<h2>Exercise index</h2>' +
       list(index),
   ),

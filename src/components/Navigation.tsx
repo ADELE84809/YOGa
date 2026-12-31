@@ -6,6 +6,7 @@ const sections = [
   ['Exercise library', '/exercises'],
   ['Practice tools', '/ai-tools'],
   ['Courses', '/courses'],
+  ['Blog', '/blog'],
   ['My practice', '/wellness-os'],
   ['About', '/about'],
 ];
@@ -21,22 +22,28 @@ export function Navigation() {
   }, []);
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => setOpen(false), [pathname, search]);
-  const nav = sections.map(([name, path]) => (
-    <Link
-      key={path}
-      to={path}
-      aria-current={
-        pathname === path ||
-        (path === '/exercises' && pathname.startsWith('/exercise/')) ||
-        (path === '/courses' && pathname.startsWith('/courses/'))
-          ? 'page'
-          : undefined
-      }
-      className="py-3 px-2 aria-[current=page]:text-sage-700 aria-[current=page]:underline underline-offset-8 hover:text-sage-600"
-    >
-      {name}
-    </Link>
-  ));
+  const nav = sections.map(([name, path]) =>
+    path === '/blog' ? (
+      <a key={path} href={path} className="py-3 px-2 hover:text-sage-600">
+        {name}
+      </a>
+    ) : (
+      <Link
+        key={path}
+        to={path}
+        aria-current={
+          pathname === path ||
+          (path === '/exercises' && pathname.startsWith('/exercise/')) ||
+          (path === '/courses' && pathname.startsWith('/courses/'))
+            ? 'page'
+            : undefined
+        }
+        className="py-3 px-2 aria-[current=page]:text-sage-700 aria-[current=page]:underline underline-offset-8 hover:text-sage-600"
+      >
+        {name}
+      </Link>
+    ),
+  );
   return (
     <header
       className="fixed top-0 inset-x-0 z-50 bg-cream-50 border-b border-sage-100"
@@ -60,7 +67,10 @@ export function Navigation() {
             GlobalYogaCourse
           </span>
         </Link>
-        <nav aria-label="Main" className="hidden lg:flex gap-1 xl:gap-4 text-sm font-medium">
+        <nav
+          aria-label="Main"
+          className="hidden lg:flex gap-0 xl:gap-3 text-[13px] xl:text-sm font-medium whitespace-nowrap"
+        >
           {nav}
         </nav>
         <div className="flex items-center gap-1">
@@ -71,7 +81,10 @@ export function Navigation() {
           >
             <Bookmark size={19} />
           </Link>
-          <Link to="/routine-builder" className="btn-primary hidden sm:inline-flex text-sm px-4 py-2.5 ml-2">
+          <Link
+            to="/routine-builder"
+            className="btn-primary hidden sm:inline-flex text-sm px-4 py-2.5 ml-2 whitespace-nowrap"
+          >
             Build a routine <ArrowUpRight size={16} />
           </Link>
           <button

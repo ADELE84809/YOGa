@@ -207,3 +207,64 @@ button:disabled {
     min-width: 0;
   }
 }
+
+.exercise-grid > a {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.exercise-grid > a > h3 {
+  font-size: 1.15rem;
+  line-height: 1.35;
+  color: #163e33;
+}
+.exercise-grid > a > p {
+  flex: 1;
+}
+.exercise-grid > a > div:last-child > span {
+  font-size: 0.75rem;
+}
+.practice-guide .guide-reading h2 {
+  color: #163e33;
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+.practice-guide .guide-reading .glass > p {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.practice-guide [aria-label='Guided practice'] button {
+  min-height: 44px;
+}
+.practice-guide [aria-label='Guided practice'] input {
+  min-height: 24px;
+}
+.practice-guide [aria-label='Guided practice'] .font-display {
+  line-height: 1.48;
+}
+.practice-guide [aria-label='Guided practice'] p.text-xs {
+  font-size: 0.875rem;
+}
+.practice-guide input[type='range'] {
+  cursor: pointer;
+}
+@media (min-width: 1024px) and (min-height: 980px) {
+  .guide-controls {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+@media (max-width: 639px) {
+  .practice-guide .glass {
+    padding-inline: 1rem;
+  }
+  .practice-guide [aria-label='Guided practice'] {
+    padding: 0;
+  }
+  .practice-guide [aria-label='Guided practice'] > div {
+    padding-inline: 0.85rem;
+  }
+  .practice-guide [aria-label='Guided practice'] button {
+    padding-inline: 0.65rem;
+  }
+}

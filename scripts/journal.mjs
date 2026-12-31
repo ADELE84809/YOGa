@@ -1,0 +1,223 @@
+import { readFile, writeFile, readdir } from 'node:fs/promises';
+
+const safe = (value) =>
+  String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const link = (href, title) => '<a href="' + safe(href) + '">' + safe(title) + '</a>';
+const header =
+  '<a class="skip" href="#read">Skip to reading</a><header><a class="brand" href="/"><img src="/lotus.svg" width="34" height="34" alt="">GlobalYogaCourse</a><nav><a href="/blog">Journal</a><a href="/courses">Courses</a><a class="action" href="/exercises">Practice →</a></nav></header>';
+const footer =
+  '<footer><a href="/">GlobalYogaCourse</a><a href="/yoga-for">Before class</a><a href="/sitemap">Site map</a></footer>';
+const series = [
+  ['practice', 'Everyday India'],
+  ['tool', 'Planning'],
+  ['comparison', 'Comparisons'],
+  ['reader', 'Getting started'],
+];
+const pictures = [
+  [
+    'courseFoundations',
+    'studioPractice',
+    'meditationIndoor',
+    'studioBright',
+    'studioGroup',
+    'breathingIndoor',
+    'heroMeditation',
+    'studioCalm',
+  ],
+  [
+    'warriorPose',
+    'meditationGarden',
+    'studioPractice',
+    'meditationNature',
+    'studioPoses',
+    'studioGroup',
+    'yogaOutdoor',
+    'heroRiver',
+  ],
+  [
+    'studioGroupPoses',
+    'studioPractice',
+    'studioDownDog',
+    'warriorTwilight',
+    'studioCalm',
+    'warriorBeach',
+    'meditationIndoor',
+    'studioPoses',
+    'studioBright',
+    'studioGroup',
+    'yogaOutdoor',
+    'yogaMeadow',
+  ],
+  [
+    'yogaMeadow',
+    'studioBright',
+    'studioGroup',
+    'meditationGarden',
+    'yogaOutdoor',
+    'warriorTwilight',
+    'breathingIndoor',
+    'studioPoses',
+    'studioSpacious',
+    'meditationNature',
+    'studioPractice',
+    'courseFoundations',
+  ],
+];
+export async function publishJournal({ save, base, exercises, images }) {
+  const stories = [];
+  for (const [i, [key, group]] of series.entries()) {
+    const items = JSON.parse((await readFile('src/data/' + key + 'Stories.json', 'utf8')).replace(/^\uFEFF/, ''));
+    for (const [j, s] of items.entries()) {
+      const picture = images[pictures[i][j]];
+      if (
+        !picture ||
+        !s.keywords?.length ||
+        !s.sections?.length ||
+        !s.links?.length ||
+        s.sources?.some((t) => !t.url.startsWith('https://'))
+      )
+        throw Error('Review article ' + s.slug);
+      const words = s.sections
+        .flatMap((t) => t.paragraphs)
+        .join(' ')
+        .trim()
+        .split(/\s+/).length;
+      stories.push({ ...s, group, picture, path: '/blog/' + s.slug, minutes: Math.ceil(words / 205) });
+    }
+  }
+  const assets = await readdir('dist/assets');
+  const fonts = ['inter', 'fraunces'].map((f) => {
+    const file = assets.find((n) => n.startsWith(f + '-latin-wght-normal-') && n.endsWith('.woff2'));
+    if (!file) throw Error('Missing ' + f);
+    return (
+      '@font-face{font-family:' +
+      f +
+      ';font-weight:100 900;font-display:swap;src:url("/assets/' +
+      file +
+      '") format("woff2")}'
+    );
+  });
+  await writeFile('dist/journal.css', fonts.join('') + (await readFile('public/journal.css', 'utf8')));
+  const index = exercises.map((e) => [
+    e.id,
+    e.name,
+    e.difficulty,
+    [...new Set([...e.tags, ...e.goals, ...e.targetAreas])].join(' '),
+  ]);
+  await writeFile('dist/practice-index.json', JSON.stringify(index));
+  const byline = (s) => '<span class="meta">' + safe(s.topic) + ' · ' + s.minutes + ' min read</span>';
+  const cover = (s) =>
+    '<img class="cover" fetchpriority="high" width="940" height="650" src="' + safe(s.picture) + '" alt="">';
+  const card = (s, i) =>
+    '<a class="card ' +
+    (i === 0 ? 'lead' : '') +
+    '" href="' +
+    s.path +
+    '" data-series="' +
+    safe(s.group) +
+    '" data-search="' +
+    safe(s.keywords.join(' ')) +
+    '">' +
+    (i === 0 ? cover(s) : '') +
+    '<div>' +
+    byline(s) +
+    '<h2>' +
+    safe(s.title) +
+    '</h2><p>' +
+    safe(s.summary) +
+    '</p><span class="read">Read article ↗</span></div></a>';
+  await save(
+    '/blog',
+    {
+      title: 'Yoga blog | Home practice in India, classes and routines',
+      summary:
+        'Read practical guides to yoga at home in India. Compare class styles, plan a short routine and explore movement notes by pose, equipment or body area.',
+      url: base + '/blog',
+      image: stories[0].picture,
+      schema: {
+        '@type': 'Blog',
+        blogPost: stories.map((s) => ({ '@type': 'BlogPosting', headline: s.title, url: base + s.path })),
+      },
+    },
+    header +
+      '<main id="read"><section class="intro"><div><span class="meta">Yoga blog</span><h1>The practice journal</h1><p>Ideas for the space you have and the time you can spare.</p></div><label hidden for="query">Search articles and ' +
+      index.length.toLocaleString('en-US') +
+      ' practice guides<input type="search" placeholder="Try Mumbai, Tadasana or chair" id="query"></label></section>' +
+      '<div id="filters" hidden><button aria-pressed="true">All topics</button>' +
+      series.map(([, title]) => '<button aria-pressed="false">' + title + '</button>').join('') +
+      '</div><p id="status" role="status"></p><section id="matches" hidden><h2>Practice guides</h2><div id="results"></div><button id="more">Show more guides</button></section><div class="grid">' +
+      stories.map(card).join('') +
+      '</div><aside><h2>From the library</h2><p>Browse step-by-step exercises and two-movement sequences with practice notes.</p>' +
+      link('/exercises', 'Find a guide →') +
+      link('/yoga-for', 'Questions to ask before class →') +
+      '</aside></main>' +
+      footer +
+      '<script src="/journal.js" defer></script>',
+    true,
+  );
+  for (const s of stories) {
+    const similar = stories
+      .filter((t) => t !== s)
+      .map((t) => ({
+        t,
+        score:
+          (t.topic === s.topic ? 5 : 0) +
+          (t.group === s.group ? 2 : 0) +
+          t.links.filter((a) => s.links.some((b) => a.path === b.path)).length +
+          t.keywords.filter((k) => s.keywords.includes(k)).length,
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3);
+    const sources = s.sources?.length
+      ? '<section class="sources"><h2>Further reading</h2>' +
+        s.sources.map((t) => link(t.url, t.label)).join('') +
+        '</section>'
+      : '';
+    const content = s.sections
+      .map((t) => '<h2>' + safe(t.heading) + '</h2>' + t.paragraphs.map((p) => '<p>' + safe(p) + '</p>').join(''))
+      .join('');
+    await save(
+      s.path,
+      {
+        title: s.title + ' | GlobalYogaCourse',
+        summary: s.summary,
+        url: base + s.path,
+        image: s.picture,
+        schema: {
+          '@type': 'BlogPosting',
+          headline: s.title,
+          mainEntityOfPage: base + s.path,
+          articleSection: s.topic,
+          keywords: s.keywords,
+          image: s.picture,
+          publisher: { '@type': 'Organization', name: 'GlobalYogaCourse', url: base + '/' },
+          citation: s.sources?.map((t) => t.url),
+        },
+      },
+      header +
+        '<main id="read"><article><div class="opening"><div><a href="/blog">← Practice journal</a><span class="meta">' +
+        safe(s.group) +
+        ' / ' +
+        safe(s.topic) +
+        ' · ' +
+        s.minutes +
+        ' min read</span><h1>' +
+        safe(s.title) +
+        '</h1><p>' +
+        safe(s.summary) +
+        '</p></div>' +
+        cover(s) +
+        '</div><div class="prose">' +
+        content +
+        sources +
+        '<aside><h2>Explore the practice</h2>' +
+        s.links.map((t) => link(t.path, t.label)).join('') +
+        '</aside></div></article><section class="next"><h2>Keep reading</h2><div>' +
+        similar.map(({ t }) => link(t.path, t.title)).join('') +
+        '</div></section></main>' +
+        footer,
+      true,
+    );
+  }
+  return stories.map((s) => [s.path, s.title]);
+}

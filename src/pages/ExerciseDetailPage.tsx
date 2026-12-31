@@ -1,3 +1,4 @@
+import { PracticeNote } from '@/components/PracticeNote';
 import { useParams, Link, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { ExerciseViewer } from '@/components/ExerciseViewer';
@@ -14,7 +15,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   TrendingUp,
-  ArrowRight,
+  ListOrdered,
+  ClipboardCheck,
 } from 'lucide-react';
 
 export function ExerciseDetailPage() {
@@ -76,7 +78,7 @@ export function ExerciseDetailPage() {
   };
 
   return (
-    <div className="pt-24 pb-20">
+    <div className="practice-guide pt-24 pb-20">
       <div className="section-padding">
         <Link
           to={library}
@@ -85,8 +87,8 @@ export function ExerciseDetailPage() {
           <ArrowLeft className="w-4 h-4" /> Back to Library
         </Link>
         <div className="grid lg:grid-cols-2 gap-8">
-          <div>
-            <div className="flex items-center gap-2 mb-3">
+          <div className="guide-controls min-w-0 self-start">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
               <span className="badge-neutral">{exercise.category}</span>
               <span className="badge-sage">{exercise.difficulty}</span>
               <button
@@ -96,12 +98,14 @@ export function ExerciseDetailPage() {
                   const f = storage.toggleFavorite(exercise.id);
                   setFav(f);
                 }}
-                className="ml-auto p-2 rounded-lg glass-card"
+                className="ml-auto p-3 rounded-full glass-card"
               >
                 <Heart className={`w-4 h-4 ${fav ? 'fill-sage-700 text-sage-700' : 'text-ink-400'}`} />
               </button>
             </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink-800 mb-2">{exercise.name}</h1>
+            <h1 className="font-display text-3xl sm:text-4xl tracking-tight text-[#163e33] mb-2">
+              {exercise.name}
+            </h1>
             <p className="text-ink-400 text-sm mb-4">{exercise.subcategory}</p>
             <div className="flex flex-wrap items-center gap-4 text-sm text-ink-500 mb-6">
               <span className="flex items-center gap-1">
@@ -113,8 +117,22 @@ export function ExerciseDetailPage() {
                 </span>
               ))}
             </div>
+            <div className="mb-4 text-sm text-ink-600">
+              <p className="mb-3">
+                <strong className="font-medium">Equipment</strong> · {exercise.equipment.join(', ') || 'None'}
+              </p>
+              <div className="flex gap-5 text-sage-700 text-sm font-medium">
+                <a href="#steps" className="flex items-center gap-2 underline underline-offset-4">
+                  <ListOrdered size={16} aria-hidden />
+                  Read steps
+                </a>
+                <a href="#reflection" className="flex items-center gap-2 underline underline-offset-4">
+                  <ClipboardCheck size={16} aria-hidden />
+                  Review
+                </a>
+              </div>
+            </div>
             <ExerciseViewer key={exercise.id} exercise={exercise} />
-            <p className="mt-4 text-sm text-ink-600">Equipment · {exercise.equipment.join(', ') || 'None'}</p>
             {!exercise.sequence &&
               !exercise.subcategory.includes('preview') &&
               !['Breathing', 'Meditation', 'Mindfulness'].includes(exercise.category) && (
@@ -127,13 +145,13 @@ export function ExerciseDetailPage() {
               )}
           </div>
 
-          <div className="space-y-6">
-            <div className="glass p-5">
-              <h3 className="font-display font-semibold text-ink-800 mb-3">Instructions</h3>
+          <div className="space-y-5 min-w-0 guide-reading">
+            <div id="steps" tabIndex={-1} className="glass p-5">
+              <h2 className="font-display font-semibold text-ink-800 mb-3">Instructions</h2>
               <p className="text-ink-600 text-sm leading-relaxed mb-4">{exercise.instructions}</p>
-              <ol className="space-y-2">
+              <ol className="space-y-4">
                 {exercise.steps.map((step, i) => (
-                  <li key={i} className="flex gap-3 text-sm text-ink-600">
+                  <li key={i} className="flex gap-3 leading-relaxed text-ink-600">
                     <span className="w-6 h-6 rounded-full bg-sage-500/20 text-sage-700 flex items-center justify-center text-xs font-mono flex-shrink-0">
                       {i + 1}
                     </span>
@@ -144,10 +162,10 @@ export function ExerciseDetailPage() {
             </div>
 
             <div className="glass p-5">
-              <h3 className="font-display font-semibold text-ink-800 mb-3">Form Guide</h3>
+              <h2 className="font-display font-semibold text-ink-800 mb-3">Form Guide</h2>
               <ul className="space-y-2">
                 {exercise.formCues.map((cue, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-ink-600">
+                  <li key={i} className="flex items-start gap-2 leading-relaxed text-ink-600">
                     <CheckCircle2 className="w-4 h-4 text-sage-600 flex-shrink-0 mt-0.5" /> {cue.cue}
                   </li>
                 ))}
@@ -155,16 +173,16 @@ export function ExerciseDetailPage() {
             </div>
 
             <div className="glass p-5">
-              <h3 className="font-display font-semibold text-ink-800 mb-3">Breathing</h3>
+              <h2 className="font-display font-semibold text-ink-800 mb-3">Breathing</h2>
               <p className="text-ink-600 text-sm">{exercise.breathing}</p>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="glass p-5">
-                <h3 className="font-display font-semibold text-ink-800 mb-2 text-sm">Benefits</h3>
+                <h2 className="font-display font-semibold text-ink-800 mb-2 text-sm">Benefits</h2>
                 <ul className="space-y-1">
                   {exercise.benefits.map((b) => (
-                    <li key={b} className="text-xs text-ink-500 flex items-start gap-1">
+                    <li key={b} className="text-sm leading-relaxed text-ink-600 flex items-start gap-2">
                       <span className="text-sage-600">+</span>
                       {b}
                     </li>
@@ -172,10 +190,10 @@ export function ExerciseDetailPage() {
                 </ul>
               </div>
               <div className="glass p-5">
-                <h3 className="font-display font-semibold text-ink-800 mb-2 text-sm">Common Mistakes</h3>
+                <h2 className="font-display font-semibold text-ink-800 mb-2 text-sm">Common Mistakes</h2>
                 <ul className="space-y-1">
                   {exercise.commonMistakes.map((m) => (
-                    <li key={m} className="text-xs text-ink-500 flex items-start gap-1">
+                    <li key={m} className="text-sm leading-relaxed text-ink-600 flex items-start gap-2">
                       <AlertTriangle className="w-3 h-3 text-amber-400 flex-shrink-0 mt-0.5" />
                       {m}
                     </li>
@@ -186,25 +204,30 @@ export function ExerciseDetailPage() {
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="glass p-5">
-                <h3 className="font-display font-semibold text-ink-800 mb-2 text-sm">Beginner Modification</h3>
+                <h2 className="font-display font-semibold text-ink-800 mb-2 text-sm">Beginner Modification</h2>
                 <p className="text-sm text-ink-600">{exercise.beginnerModification}</p>
               </div>
               <div className="glass p-5">
-                <h3 className="font-display font-semibold text-ink-800 mb-2 text-sm">Advanced Progression</h3>
+                <h2 className="font-display font-semibold text-ink-800 mb-2 text-sm">Advanced Progression</h2>
                 <p className="text-sm text-ink-600">{exercise.advancedProgression}</p>
               </div>
             </div>
 
             <div className="glass p-5">
-              <h3 className="font-display font-semibold text-ink-800 mb-3">Target Areas</h3>
+              <h2 className="font-display font-semibold text-ink-800 mb-3">Target Areas</h2>
               <div className="flex flex-wrap gap-2">
                 {exercise.targetAreas.map((a) => (
-                  <span key={a} className="badge-ocean">
+                  <Link
+                    key={a}
+                    className="badge-ocean hover:underline"
+                    to={'/exercises?bodyArea=' + encodeURIComponent(a)}
+                    aria-label={'Explore exercises for ' + a}
+                  >
                     {a}
-                  </span>
+                  </Link>
                 ))}
               </div>
-              <h3 className="font-display font-semibold text-ink-800 mt-4 mb-2 text-sm">Joints Involved</h3>
+              <h2 className="font-display font-semibold text-ink-800 mt-4 mb-2 text-sm">Joints Involved</h2>
               <div className="flex flex-wrap gap-2">
                 {exercise.jointsInvolved.map((j) => (
                   <span key={j} className="badge-neutral">
@@ -214,143 +237,160 @@ export function ExerciseDetailPage() {
               </div>
             </div>
 
+            <PracticeNote exercise={exercise} />
             <Disclaimer />
 
-            {/* Feedback */}
-            {!showFeedback && !review && (
-              <button onClick={() => setShowFeedback(true)} className="btn-primary w-full">
-                Complete Exercise & Review
-              </button>
-            )}
-            {showFeedback && !review && (
-              <div className="glass p-5 space-y-4">
-                <div className="flex flex-wrap gap-2 items-center justify-between">
-                  <h3 className="font-display font-semibold text-ink-800">Exercise Review</h3>
-                  <DemoModeBadge />
-                </div>
-                <div>
-                  <label className="text-xs text-ink-400 mb-1 block">
-                    How difficult was it? ({feedback.difficulty}/5)
-                  </label>
-                  <input
-                    type="range"
-                    min={1}
-                    max={5}
-                    value={feedback.difficulty}
-                    onChange={(e) => setFeedback({ ...feedback, difficulty: Number(e.target.value) })}
-                    className="w-full accent-sage-500"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-ink-400 mb-1 block">How did your body feel?</label>
-                  <select
-                    value={feedback.bodyFeel}
-                    onChange={(e) => setFeedback({ ...feedback, bodyFeel: e.target.value })}
-                    className="input-field text-sm"
-                  >
-                    <option>Great</option>
-                    <option>Good</option>
-                    <option>Okay</option>
-                    <option>Challenging</option>
-                    <option>Uncomfortable</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-xs text-ink-400 mb-1 block">Which area did you feel working?</label>
-                  <input
-                    value={feedback.areaFelt}
-                    onChange={(e) => setFeedback({ ...feedback, areaFelt: e.target.value })}
-                    placeholder="e.g. Core, shoulders..."
-                    className="input-field text-sm"
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-4">
-                  <label className="flex items-center gap-2 text-sm text-ink-600">
-                    <input
-                      type="checkbox"
-                      checked={feedback.comfortable}
-                      onChange={(e) => setFeedback({ ...feedback, comfortable: e.target.checked })}
-                      className="accent-sage-500"
-                    />{' '}
-                    Comfortable
-                  </label>
-                  <label className="flex items-center gap-2 text-sm text-ink-600">
-                    <input
-                      type="checkbox"
-                      checked={feedback.completedFullMovement}
-                      onChange={(e) => setFeedback({ ...feedback, completedFullMovement: e.target.checked })}
-                      className="accent-sage-500"
-                    />{' '}
-                    Full movement
-                  </label>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs text-ink-400 mb-1 block">
-                      Energy before ({feedback.energyBefore}/5)
-                    </label>
-                    <input
-                      type="range"
-                      min={1}
-                      max={5}
-                      value={feedback.energyBefore}
-                      onChange={(e) => setFeedback({ ...feedback, energyBefore: Number(e.target.value) })}
-                      className="w-full accent-sage-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs text-ink-400 mb-1 block">
-                      Energy after ({feedback.energyAfter}/5)
-                    </label>
-                    <input
-                      type="range"
-                      min={1}
-                      max={5}
-                      value={feedback.energyAfter}
-                      onChange={(e) => setFeedback({ ...feedback, energyAfter: Number(e.target.value) })}
-                      className="w-full accent-sage-500"
-                    />
-                  </div>
-                </div>
-                <button onClick={submitFeedback} className="btn-primary w-full">
-                  Generate Review
+            <div id="reflection" tabIndex={-1}>
+              <a
+                href="#practice-content"
+                className="inline-block mb-4 text-sm text-sage-700 underline underline-offset-4"
+              >
+                Back to the guide
+              </a>
+              {!showFeedback && !review && (
+                <button onClick={() => setShowFeedback(true)} className="btn-primary w-full">
+                  Complete Exercise & Review
                 </button>
-              </div>
-            )}
-            {review && (
-              <div className="glass p-5 space-y-4">
-                <div className="flex flex-wrap gap-2 items-center justify-between">
-                  <h3 className="font-display font-semibold text-ink-800">Personalized Exercise Review</h3>
-                  <DemoModeBadge />
+              )}
+              {showFeedback && !review && (
+                <div className="glass p-5 space-y-4">
+                  <div className="flex flex-wrap gap-2 items-center justify-between">
+                    <h2 className="font-display font-semibold text-ink-800">Exercise Review</h2>
+                    <DemoModeBadge />
+                  </div>
+                  <div>
+                    <label htmlFor="review-difficulty" className="text-sm text-ink-600 mb-2 block">
+                      How difficult was it? ({feedback.difficulty}/5)
+                    </label>
+                    <input
+                      type="range"
+                      min={1}
+                      max={5}
+                      id="review-difficulty"
+                      value={feedback.difficulty}
+                      onChange={(e) => setFeedback({ ...feedback, difficulty: Number(e.target.value) })}
+                      className="w-full accent-sage-500"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="review-bodyFeel" className="text-sm text-ink-600 mb-2 block">
+                      How did your body feel?
+                    </label>
+                    <select
+                      id="review-bodyFeel"
+                      value={feedback.bodyFeel}
+                      onChange={(e) => setFeedback({ ...feedback, bodyFeel: e.target.value })}
+                      className="input-field text-sm"
+                    >
+                      <option>Great</option>
+                      <option>Good</option>
+                      <option>Okay</option>
+                      <option>Challenging</option>
+                      <option>Uncomfortable</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="review-areaFelt" className="text-sm text-ink-600 mb-2 block">
+                      Which area did you feel working?
+                    </label>
+                    <input
+                      id="review-areaFelt"
+                      value={feedback.areaFelt}
+                      onChange={(e) => setFeedback({ ...feedback, areaFelt: e.target.value })}
+                      placeholder="e.g. Core, shoulders..."
+                      className="input-field text-sm"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <label className="flex items-center gap-2 text-sm text-ink-600">
+                      <input
+                        type="checkbox"
+                        checked={feedback.comfortable}
+                        onChange={(e) => setFeedback({ ...feedback, comfortable: e.target.checked })}
+                        className="accent-sage-500"
+                      />{' '}
+                      Comfortable
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-ink-600">
+                      <input
+                        type="checkbox"
+                        checked={feedback.completedFullMovement}
+                        onChange={(e) => setFeedback({ ...feedback, completedFullMovement: e.target.checked })}
+                        className="accent-sage-500"
+                      />{' '}
+                      Full movement
+                    </label>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="review-energyBefore" className="text-sm text-ink-600 mb-2 block">
+                        Energy before ({feedback.energyBefore}/5)
+                      </label>
+                      <input
+                        type="range"
+                        min={1}
+                        max={5}
+                        id="review-energyBefore"
+                        value={feedback.energyBefore}
+                        onChange={(e) => setFeedback({ ...feedback, energyBefore: Number(e.target.value) })}
+                        className="w-full accent-sage-500"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="review-energyAfter" className="text-sm text-ink-600 mb-2 block">
+                        Energy after ({feedback.energyAfter}/5)
+                      </label>
+                      <input
+                        type="range"
+                        min={1}
+                        max={5}
+                        id="review-energyAfter"
+                        value={feedback.energyAfter}
+                        onChange={(e) => setFeedback({ ...feedback, energyAfter: Number(e.target.value) })}
+                        className="w-full accent-sage-500"
+                      />
+                    </div>
+                  </div>
+                  <button onClick={submitFeedback} className="btn-primary w-full">
+                    Generate Review
+                  </button>
                 </div>
-                <div>
-                  <p className="text-xs text-ink-400 mb-1">What you reported</p>
-                  <p className="text-sm text-ink-700">{review.whatYouReported}</p>
+              )}
+              {review && (
+                <div className="glass p-5 space-y-4">
+                  <div className="flex flex-wrap gap-2 items-center justify-between">
+                    <h2 className="font-display font-semibold text-ink-800">Personalized Exercise Review</h2>
+                    <DemoModeBadge />
+                  </div>
+                  <div>
+                    <p className="text-xs text-ink-400 mb-1">What you reported</p>
+                    <p className="text-sm text-ink-700">{review.whatYouReported}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-ink-400 mb-1">What we learned</p>
+                    <p className="text-sm text-ink-700">{review.whatWeLearned}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-ink-400 mb-1">Session review</p>
+                    <p className="text-sm text-ink-700">{review.sessionReview}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-ink-400 mb-1">Suggested next step</p>
+                    <p className="text-sm text-ink-700">{review.nextStep}</p>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-sage-700">
+                    <TrendingUp className="w-4 h-4" /> Recommended next: {review.recommendedNextType}
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs text-ink-400 mb-1">What we learned</p>
-                  <p className="text-sm text-ink-700">{review.whatWeLearned}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-ink-400 mb-1">Session review</p>
-                  <p className="text-sm text-ink-700">{review.sessionReview}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-ink-400 mb-1">Suggested next step</p>
-                  <p className="text-sm text-ink-700">{review.nextStep}</p>
-                </div>
-                <div className="flex items-center gap-2 text-sm text-sage-700">
-                  <TrendingUp className="w-4 h-4" /> Recommended next: {review.recommendedNextType}
-                </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
 
         {related.length > 0 && (
           <div className="mt-12">
             <h2 className="font-display text-2xl font-bold text-ink-800 mb-4">Related Movements</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="exercise-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {related.slice(0, 4).map((ex) => (
                 <ExerciseCard key={ex.id} exercise={ex} />
               ))}

@@ -1,3 +1,5 @@
+import type { Exercise } from '@/data/types';
+import { PracticeNote } from '@/components/PracticeNote';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { StaticRouter, Routes, Route } from 'react-router-dom';
 import { Navigation } from '@/components/Navigation';
@@ -64,3 +66,9 @@ export function renderPage(path: string) {
     </StaticRouter>,
   );
 }
+
+export function renderNote(e: Exercise) {
+  return renderToStaticMarkup(<PracticeNote exercise={e} />);
+}
+
+export { images } from '@/data/images';

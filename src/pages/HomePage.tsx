@@ -22,6 +22,26 @@ const paths = [
     text: 'Explore your range of motion',
   },
 ];
+const articles = [
+  {
+    url: '/blog/yoga-in-a-small-indian-flat',
+    photo: images.courseFoundations,
+    title: 'How to make space for yoga in a small flat',
+    label: 'At home',
+  },
+  {
+    url: '/blog/mumbai-monsoon-yoga-setup',
+    photo: images.studioPractice,
+    title: 'A monsoon yoga setup for a Mumbai flat',
+    label: 'Seasonal practice',
+  },
+  {
+    url: '/blog/study-breaks-during-exams',
+    photo: images.meditationIndoor,
+    title: 'How to take a movement break between exam papers',
+    label: 'Student life',
+  },
+];
 const tools = [
   {
     url: '/ai-yoga-coach',
@@ -49,7 +69,7 @@ const tools = [
   },
 ];
 
-function Photo({ src, hero = false }: { src: string; hero?: boolean }) {
+function Photo({ src, hero = false, wide = false }: { src: string; hero?: boolean; wide?: boolean }) {
   const url = (w: number) => src.replace(/w=\d+/, 'w=' + w);
   return (
     <img
@@ -57,7 +77,7 @@ function Photo({ src, hero = false }: { src: string; hero?: boolean }) {
       src={url(hero ? 980 : 550)}
       srcSet={[420, 660, 980, 1280].map((w) => url(w) + ' ' + w + 'w').join(', ')}
       sizes={
-        hero
+        hero || wide
           ? '(min-width:1280px) 640px, (min-width:768px) 50vw, 100vw'
           : '(min-width:1280px) 405px, (min-width:640px) 33vw, 100vw'
       }
@@ -85,8 +105,7 @@ export function HomePage() {
               on <em className="text-[#456e48]">your mat.</em>
             </h1>
             <p className="text-base lg:text-lg leading-relaxed text-[#446055] max-w-[25rem]">
-              Find a pose, pair two movements or take a quiet breathing break. Choose a practice that fits your
-              day.
+              Choose from 503 individual movements and 4,654 guided pairs, or take a quiet breathing break.
             </p>
             <div className="flex flex-wrap items-center gap-5 mt-7">
               <Link to="/exercises" className="btn-primary text-sm">
@@ -133,7 +152,7 @@ export function HomePage() {
         </section>
         <section className="grid md:grid-cols-2 items-center mt-16 sm:mt-24 gap-8 md:gap-16">
           <div className="relative aspect-[1.55] md:aspect-auto md:h-full rounded-2xl overflow-hidden bg-sage-100">
-            <Photo src={images.studioBright} />
+            <Photo src={images.studioBright} wide />
           </div>
           <div className="md:py-6">
             <p className="studio-label text-sage-700">Free practice tools</p>
@@ -159,6 +178,65 @@ export function HomePage() {
             </Link>
           </div>
         </section>
+        <section aria-labelledby="reads" className="mt-16 sm:mt-24 pt-9 border-t border-sage-200">
+          <div className="flex flex-wrap gap-4 items-end justify-between mb-7">
+            <div>
+              <p className="studio-label text-sage-700">From the blog</p>
+              <h2
+                id="reads"
+                className="text-3xl lg:text-[40px] tracking-tight font-display mt-3 text-[#163e33]"
+              >
+                Yoga in everyday spaces
+              </h2>
+            </div>
+            <a
+              className="inline-flex text-sm items-center gap-2 font-medium text-[#1e5946] hover:underline"
+              href="/blog"
+            >
+              All articles <ArrowRight size={16} aria-hidden />
+            </a>
+          </div>
+          <div className="grid md:grid-cols-2 gap-x-10 gap-y-5">
+            {articles.map(({ url, photo, title, label }, i) => (
+              <a
+                key={url}
+                href={url}
+                className={
+                  i === 0
+                    ? 'group grid row-span-2 rounded-2xl overflow-hidden bg-sand-100'
+                    : 'group flex items-center gap-4 sm:gap-6 py-3 last:border-t last:border-sage-200 last:pt-6'
+                }
+              >
+                <div
+                  className={
+                    i === 0
+                      ? 'relative aspect-[2.3] bg-sage-100'
+                      : 'relative w-1/4 aspect-square rounded-xl overflow-hidden bg-sage-100 shrink-0'
+                  }
+                >
+                  <Photo src={photo} wide={i === 0} />
+                </div>
+                <div className={i === 0 ? 'p-5 sm:p-7' : 'flex-1'}>
+                  <p className="studio-label text-[#855735]">{label}</p>
+                  <h3
+                    className={
+                      i === 0
+                        ? 'font-display text-balance tracking-tight leading-tight text-[#163e33] text-2xl lg:text-3xl mt-2 group-hover:underline underline-offset-4 decoration-1'
+                        : 'font-display text-balance tracking-tight leading-tight text-[#163e33] text-xl lg:text-2xl mt-2 group-hover:underline underline-offset-4 decoration-1'
+                    }
+                  >
+                    {title}
+                  </h3>
+                  {i === 0 && (
+                    <span className="mt-4 text-sm inline-flex gap-2 items-center text-sage-700">
+                      Read article <ArrowUpRight size={16} aria-hidden />
+                    </span>
+                  )}
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
       </div>
       <footer className="bg-[#173d33] text-white">
         <div className="section-padding flex gap-6 flex-wrap items-center justify-between py-10">
@@ -168,6 +246,7 @@ export function HomePage() {
           </Link>
           <div className="flex flex-wrap text-sm gap-5">
             <Link to="/courses">Courses</Link>
+            <a href="/blog">Blog</a>
             <Link to="/about">About</Link>
             <Link to="/wellness-os">My practice</Link>
             <a href="/sitemap">Site map</a>
