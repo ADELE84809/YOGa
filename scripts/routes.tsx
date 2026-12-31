@@ -71,4 +71,5 @@ export function renderNote(e: Exercise) {
   return renderToStaticMarkup(<PracticeNote exercise={e} />);
 }
 
+export { noteFor } from '@/components/PracticeNote';
 export { images } from '@/data/images';

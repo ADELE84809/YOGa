@@ -390,3 +390,42 @@ footer a:first-child {
     line-height: 1.7;
   }
 }
+
+#results.reading {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+.reading article {
+  padding: 24px;
+  border-radius: 16px;
+  background: #fbfaf5;
+  display: flex;
+  flex-direction: column;
+}
+.reading article a {
+  margin-top: auto;
+  align-self: start;
+  color: var(--clay);
+  font-size: 14px;
+}
+.reading h3 {
+  font:
+    500 26px/1.2 Fraunces,
+    Georgia,
+    serif;
+  margin: 10px 0 0;
+  letter-spacing: -0.02em;
+}
+.reading small {
+  font-weight: 600;
+  color: #695135;
+}
+@media (max-width: 760px) {
+  #results.reading {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .reading article {
+    padding: 18px;
+  }
+}

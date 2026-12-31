@@ -22,7 +22,7 @@ const observations: Partial<Record<BodyRegion, string>> = {
 
 type Note = { title: string; prompt: string; slug: string; article: string };
 
-function noteFor(e: Exercise): Note {
+export function noteFor(e: Exercise): Note {
   if (e.sequence) {
     const [first, next] = e.sequence.map((name) => name.toLowerCase());
     const [from, to = from] = e.targetAreas;

@@ -23,6 +23,7 @@ const {
   exercises,
   images,
   renderNote,
+  noteFor,
 } = require('../dist-ssr/routes.cjs');
 const shell = await readFile('dist/index.html', 'utf8');
 const manifest = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'));
@@ -120,7 +121,7 @@ for (const [path] of main) {
   console.log('Building', path);
   await save(path, describe(path), renderPage(path));
 }
-const journal = await publishJournal({ save, base, exercises, images });
+const journal = await publishJournal({ save, base, exercises, images, noteFor });
 await publishChoices({ save, base });
 main.push(['/blog', 'Practice journal'], ['/yoga-for', 'Questions to ask before class']);
 for (const c of courses) {

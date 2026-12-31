@@ -63,7 +63,7 @@ const pictures = [
     'courseFoundations',
   ],
 ];
-export async function publishJournal({ save, base, exercises, images }) {
+export async function publishJournal({ save, base, exercises, images, noteFor }) {
   const stories = [];
   for (const [i, [key, group]] of series.entries()) {
     const items = JSON.parse((await readFile('src/data/' + key + 'Stories.json', 'utf8')).replace(/^\uFEFF/, ''));
@@ -105,6 +105,15 @@ export async function publishJournal({ save, base, exercises, images }) {
     [...new Set([...e.tags, ...e.goals, ...e.targetAreas])].join(' '),
   ]);
   await writeFile('dist/practice-index.json', JSON.stringify(index));
+  await writeFile(
+    'dist/practice-notes.json',
+    JSON.stringify(
+      exercises.map((e) => {
+        const { title, prompt } = noteFor(e);
+        return [title, prompt];
+      }),
+    ),
+  );
   const byline = (s) => '<span class="meta">' + safe(s.topic) + ' · ' + s.minutes + ' min read</span>';
   const cover = (s) =>
     '<img class="cover" fetchpriority="high" width="940" height="650" src="' + safe(s.picture) + '" alt="">';
@@ -145,7 +154,7 @@ export async function publishJournal({ save, base, exercises, images }) {
       ' practice guides<input type="search" placeholder="Try Mumbai, Tadasana or chair" id="query"></label></section>' +
       '<div id="filters" hidden><button aria-pressed="true">All topics</button>' +
       series.map(([, title]) => '<button aria-pressed="false">' + title + '</button>').join('') +
-      '</div><p id="status" role="status"></p><section id="matches" hidden><h2>Practice guides</h2><div id="results"></div><button id="more">Show more guides</button></section><div class="grid">' +
+      '<button aria-pressed="false" id="notes">Practice notes</button></div><p id="status" role="status"></p><section id="matches" hidden><h2>Practice guides</h2><div id="results"></div><button id="more">Show more guides</button></section><div class="grid">' +
       stories.map(card).join('') +
       '</div><aside><h2>From the library</h2><p>Browse step-by-step exercises and two-movement sequences with practice notes.</p>' +
       link('/exercises', 'Find a guide →') +
