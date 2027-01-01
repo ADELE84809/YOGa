@@ -69,6 +69,7 @@ const analytics = `<script>
   gtag('js', new Date());
 </script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K9ZZR767"></script>`;
+const adsense = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3887788320608127" crossorigin="anonymous"></script>';
 const paths = new Set(),
   titles = new Set();
 for (const dir of ['exercise', 'courses', 'sitemap', 'blog', 'blog-index'])
@@ -119,7 +120,7 @@ async function save(path, meta, body, directory = false) {
         : directoryShell
       : shell
   )
-    .replace(/<meta charset="[^"]+"\s*\/?>/i, (charset) => charset + analytics)
+    .replace(/<meta charset="[^"]+"\s*\/?>/i, (charset) => charset + analytics + adsense)
     .replace(
       '<title>GlobalYogaCourse</title>',
       () => head + (warm.get(path.startsWith('/exercise/') ? '/exercise/' : path) || ''),
