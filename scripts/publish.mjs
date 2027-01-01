@@ -62,6 +62,13 @@ const layout = (html) =>
   '</header><main>' +
   html +
   '</main>';
+// Initialise the queue before the async container can run on either page template.
+const analytics = `<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K9ZZR767"></script>`;
 const paths = new Set(),
   titles = new Set();
 for (const dir of ['exercise', 'courses', 'sitemap', 'blog', 'blog-index'])
@@ -112,6 +119,7 @@ async function save(path, meta, body, directory = false) {
         : directoryShell
       : shell
   )
+    .replace(/<meta charset="[^"]+"\s*\/?>/i, (charset) => charset + analytics)
     .replace(
       '<title>GlobalYogaCourse</title>',
       () => head + (warm.get(path.startsWith('/exercise/') ? '/exercise/' : path) || ''),
