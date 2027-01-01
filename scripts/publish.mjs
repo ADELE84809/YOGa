@@ -4,6 +4,21 @@ import { build } from 'esbuild';
 import { createRequire } from 'node:module';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 const require = createRequire(import.meta.url);
+// Both the React pages and standalone journal pages need the same browser entry.
+await build({
+  stdin: {
+    contents: `import { inject } from '@vercel/analytics';
+      inject({mode: 'production'}, clientConfig);`,
+    resolveDir: process.cwd(),
+  },
+  define: {
+    clientConfig: JSON.stringify(process.env.VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG ||
+      process.env.VERCEL_OBSERVABILITY_CLIENT_CONFIG || ''),
+  },
+  outfile: 'dist/web-analytics.js',
+  bundle: true,
+  minify: true,
+});
 await build({
   entryPoints: ['scripts/routes.tsx'],
   outfile: 'dist-ssr/routes.cjs',
@@ -120,7 +135,8 @@ async function save(path, meta, body, directory = false) {
         : directoryShell
       : shell
   )
-    .replace(/<meta charset="[^"]+"\s*\/?>/i, (charset) => charset + analytics + adsense)
+    .replace(/<meta charset="[^"]+"\s*\/?>/i, (charset) =>
+      charset + analytics + adsense + '<script defer src="/web-analytics.js"></script>')
     .replace(
       '<title>GlobalYogaCourse</title>',
       () => head + (warm.get(path.startsWith('/exercise/') ? '/exercise/' : path) || ''),
