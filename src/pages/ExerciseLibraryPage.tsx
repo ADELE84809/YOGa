@@ -266,6 +266,20 @@ export function ExerciseLibraryPage() {
             )}
           </>
         )}
+        <nav aria-label="Browse practices by type" className="mt-10 border-t pt-6">
+          <h2 className="font-display text-2xl mb-4">Browse practices by type</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 text-sm text-sage-800">
+            {Object.entries({
+              yoga: 'Yoga poses', breathing: 'Breathing', meditation: 'Meditation',
+              'chair-sequence': 'Chair sequences', 'standing-sequence': 'Standing sequences',
+              'supine-sequence': 'Lying down', 'tabletop-sequence': 'Tabletop sequences',
+              'movement-break': 'Movement breaks', mobility: 'Mobility', posture: 'Posture',
+              recovery: 'Recovery', strength: 'Strength',
+            }).map(([key, label]) => (
+              <a key={key} href={'/sitemap/' + key + '-1'} className="py-3 underline underline-offset-4">{label}</a>
+            ))}
+          </div>
+        </nav>
       </div>
     </div>
   );

@@ -231,7 +231,11 @@ for (const [name, rows] of groups) {
         title,
         summary: label + ' practice guides from ' + subset[0][1] + ' to ' + subset.at(-1)[1] + '.',
       },
-      layout(nav + '<h1>' + esc(label) + '</h1>' + list(subset) + nav),
+      layout(nav + '<h1>' + esc(label) + '</h1>' +
+        (parts > 1 ? '<details><summary>Browse ' + esc(name) + ' by name</summary>' +
+          list(Array.from({length:parts}, (_, j) => [
+            page(j), rows[j*size][1] + ' – ' + rows[Math.min((j+1)*size,rows.length)-1][1]
+          ])) + '</details>' : '') + list(subset) + nav),
       true,
     );
   }
