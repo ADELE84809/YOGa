@@ -40,6 +40,8 @@ const {
   stations,
   parseMovements,
   renderNote,
+  starts,
+  collectionFor,
   noteFor,
 } = require('../dist-ssr/routes.cjs');
 const shell = await readFile('dist/index.html', 'utf8');
@@ -80,8 +82,7 @@ const layout = (html) =>
 // Initialise the queue before the async container can run on either page template.
 const analytics = `<script>
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
 </script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-59QN58ND"></script>`;
 const adsense = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3887788320608127" crossorigin="anonymous"></script>';
@@ -111,7 +112,7 @@ async function save(path, meta, body, directory = false) {
     esc(meta.summary) +
     '"><link rel="canonical" href="' +
     meta.url +
-    '"><meta name="robots" content="index, follow"><meta property="og:url" content="' +
+    '"><meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:url" content="' +
     meta.url +
     '"><meta property="og:title" content="' +
     esc(meta.title) +
@@ -148,7 +149,16 @@ async function save(path, meta, body, directory = false) {
 const main = Object.entries(fixed).map(([path, [title]]) => [path, title]);
 for (const [path] of main) {
   console.log('Building', path);
-  await save(path, describe(path), renderPage(path));
+  const group = starts.find(s => path === '/'+s.slug);
+  const meta = describe(path);
+  if (group) {
+    meta.schema = {'@type':'CollectionPage', mainEntity:{'@type':'ItemList', itemListElement:group.items.map(([id,name],i)=>{
+      const entry = exercises.find(e => e.id === id);
+      if (!entry || entry.duration !== 120 || entry.difficulty !== 'Beginner') throw Error('Check practice '+id);
+      return {'@type':'ListItem',position:i+1,name,url:base+'/exercise/'+id};
+    })}};
+  }
+  await save(path, meta, renderPage(path));
 }
 const journal = await publishJournal({ save, base, exercises, images, noteFor, stations, parseMovements });
 await publishChoices({ save, base });
@@ -168,6 +178,7 @@ for (const e of exercises) {
   if (!groups.has(group)) groups.set(group, []);
   groups.get(group).push([path, e.name]);
   const related = e.relatedExercises.map((id) => ['/exercise/' + id, byId.get(id).name]);
+  const groupGuide = collectionFor(e.id);
   const body =
     '<main class="mx-auto max-w-3xl pt-24 px-6 pb-16"><a href="/exercises">← Exercise library</a><p class="mt-6">' +
     esc(e.category + ' · ' + e.difficulty + ' · ' + e.duration + ' sec') +
@@ -183,6 +194,7 @@ for (const e of exercises) {
     esc(e.safetyNotes) +
     '</p>' +
     renderNote(e) +
+    (groupGuide ? '<p>'+a('/'+groupGuide.slug,groupGuide.title)+'</p>' : '') +
     (related.length ? '<h2 class="text-xl mt-6">Related exercises</h2>' + list(related) : '') +
     '<p class="mt-6">' +
     a('/sitemap', 'All exercises') +

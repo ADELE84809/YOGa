@@ -76,7 +76,7 @@ export function ExerciseViewer({ exercise, visualize = false }: { exercise: Exer
             {format(time)} / {format(duration)}
           </span>
         </div>
-        <p className="font-display leading-snug text-xl min-h-[5rem]">
+        <p aria-live="polite" aria-atomic="true" className="font-display leading-snug text-xl min-h-[5rem]">
           {done ? 'Take a moment to reflect on the practice.' : step.description}
         </p>
         <input
@@ -86,6 +86,7 @@ export function ExerciseViewer({ exercise, visualize = false }: { exercise: Exer
           max={duration}
           value={Math.floor(time)}
           aria-label="Practice position"
+          aria-valuetext={`${format(time)} of ${format(duration)}`}
           onChange={(e) => seek(Number(e.target.value))}
         />
         <div className="flex gap-2 items-center flex-wrap text-sm">

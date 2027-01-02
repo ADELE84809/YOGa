@@ -1,4 +1,5 @@
 import type { Course, Exercise } from './data/types';
+import { starts } from './data/starts';
 
 export const base = 'https://globalyogacourse.com';
 export const fixed: Record<string, [string, string]> = {
@@ -7,7 +8,7 @@ export const fixed: Record<string, [string, string]> = {
     'Practise yoga at home with step-by-step poses, short mobility routines and a free meditation timer. Start alone or invite friends to practise together.',
   ],
   '/exercises': [
-    'Exercise library',
+    'Yoga Poses, Chair Exercises and Guided Movement Library',
     'Find exercises and guided sequences by position, body area, difficulty or time. Open a movement to follow its steps and cues.',
   ],
   '/courses': [
@@ -87,6 +88,7 @@ export const fixed: Record<string, [string, string]> = {
     'Learn how GlobalYogaCourse brings movement guides, timers and practice planning together.',
   ],
 };
+for (const group of starts) fixed['/'+group.slug] = [group.title,group.summary];
 export function describe(path: string, ex?: Exercise, course?: Course) {
   let name = fixed[path]?.[0];
   let description = fixed[path]?.[1];
@@ -121,12 +123,15 @@ export async function updateHead(path: string, signal: AbortSignal) {
   document.title = title;
   if (document.querySelector('link[rel=canonical]')?.getAttribute('href') === url) return;
   document.head.querySelector('[data-schema]')?.remove();
-  const link = document.head.querySelector('link[rel=canonical]');
-  if (url) link?.setAttribute('href', url);
-  else link?.removeAttribute('href');
+  const link = document.head.querySelector('link[rel=canonical]') || document.createElement('link');
+  if (url) {
+    link.setAttribute('rel','canonical');
+    link.setAttribute('href',url);
+    if (!link.isConnected) document.head.appendChild(link);
+  } else link.remove();
   for (const [key, content] of Object.entries({
     description: summary,
-    robots: url ? 'index, follow' : 'noindex',
+    robots: url ? 'index, follow, max-image-preview:large' : 'noindex',
     'og:url': url,
     'og:title': title,
     'og:description': summary,

@@ -25,6 +25,9 @@ import { AboutPage } from '@/pages/AboutPage';
 export { exercises } from '@/data/exercises';
 export { courses } from '@/data/courses';
 export { fixed, base, describe } from '@/metadata';
+import { starts } from '@/data/starts';
+import { PracticeStart } from '@/pages/PracticeStart';
+export { starts, collectionFor } from '@/data/starts';
 
 export function renderPage(path: string) {
   return renderToStaticMarkup(
@@ -33,6 +36,7 @@ export function renderPage(path: string) {
       <main id="practice-content" className="pb-16 lg:pb-0">
         <Routes>
           <Route path="/" element={<HomePage />} />
+          {starts.map(group => <Route key={group.slug} path={'/'+group.slug} element={<PracticeStart group={group} />} />)}
           <Route path="/ai-tools" element={<AIToolsPage />} />
           <Route path="/exercises" element={<ExerciseLibraryPage />} />
           <Route path="/exercise/:id" element={<ExerciseDetailPage />} />

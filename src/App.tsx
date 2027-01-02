@@ -1,7 +1,9 @@
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
-import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { Navigation } from '@/components/Navigation';
 import { updateHead } from './metadata';
+import { starts } from './data/starts';
+const PracticeStart = lazy(() => import('./pages/PracticeStart').then(m => ({default:m.PracticeStart})));
 
 const HomePage = lazy(() => import('@/pages/HomePage').then((m) => ({ default: m.HomePage })));
 const ExerciseLibraryPage = lazy(() =>
@@ -86,7 +88,12 @@ class PracticeBoundary extends Component<{ children: ReactNode }, { failed: bool
 
 function Layout() {
   const { pathname, hash } = useLocation();
+  const previousPath = useRef(pathname);
   useEffect(() => {
+    if (previousPath.current !== pathname && !hash) {
+      document.getElementById('practice-content')?.focus({ preventScroll: true });
+    }
+    previousPath.current = pathname;
     const target = hash && document.getElementById(hash.slice(1));
     if (target) target.scrollIntoView();
     else window.scrollTo({ top: 0, behavior: 'instant' });
@@ -97,7 +104,7 @@ function Layout() {
   return (
     <>
       <Navigation />
-      <main id="practice-content" className="pb-16 lg:pb-0">
+      <main id="practice-content" tabIndex={-1} className="pb-16 lg:pb-0">
         <PracticeBoundary key={pathname}>
           <Suspense
             fallback={
@@ -108,6 +115,7 @@ function Layout() {
           >
             <Routes>
               <Route path="/" element={<HomePage />} />
+              {starts.map(group => <Route key={group.slug} path={'/'+group.slug} element={<PracticeStart group={group} />} />)}
               <Route path="/ai-tools" element={<AIToolsPage />} />
               <Route path="/exercises" element={<ExerciseLibraryPage />} />
               <Route path="/exercise/:id" element={<ExerciseDetailPage />} />

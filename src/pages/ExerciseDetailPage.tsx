@@ -1,4 +1,5 @@
 import { PracticeNote } from '@/components/PracticeNote';
+import { collectionFor } from '@/data/starts';
 import { useParams, Link, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { ExerciseViewer } from '@/components/ExerciseViewer';
@@ -25,6 +26,7 @@ export function ExerciseDetailPage() {
   const back = location.state?.back;
   const library = typeof back === 'string' && back.startsWith('/exercises?') ? back : '/exercises';
   const exercise = id ? getExerciseById(id) : undefined;
+  const collection = id ? collectionFor(id) : undefined;
   const [showFeedback, setShowFeedback] = useState(false);
   const [review, setReview] = useState<ReturnType<typeof generateExerciseReview> | null>(null);
   const [fav, setFav] = useState(false);
@@ -387,6 +389,7 @@ export function ExerciseDetailPage() {
           </div>
         </div>
 
+        {collection && <Link to={'/'+collection.slug} className="block mt-8 font-medium underline underline-offset-4">Explore more · {collection.title}</Link>}
         {related.length > 0 && (
           <div className="mt-12">
             <h2 className="font-display text-2xl font-bold text-ink-800 mb-4">Related Movements</h2>

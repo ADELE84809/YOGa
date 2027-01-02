@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Sun, Wind, CalendarDays, Moon, Flower2 } from 'lucide-react';
 import { images } from '@/data/images';
+import { starts } from '@/data/starts';
 
 const paths = [
   {
@@ -100,22 +101,21 @@ export function HomePage() {
               <Sun size={17} /> Yoga &amp; movement
             </p>
             <h1 className="font-display text-[clamp(2.4rem,5.4vw,4.7rem)] tracking-[-.045em] leading-[1.04] mt-6 mb-5">
-              A little time
-              <br />
-              on <em className="text-[#456e48]">your mat.</em>
+              Yoga at home,{' '}
+              <em className="text-[#456e48]">at your pace.</em>
             </h1>
             <p className="text-base lg:text-lg leading-relaxed text-[#446055] max-w-[25rem]">
-              Start yoga at home with step-by-step poses, short mobility routines and free guided practices.
+              Choose a free two-minute practice, read the steps and start the timer. No account needed.
             </p>
             <div className="flex flex-wrap items-center gap-5 mt-7">
-              <Link to="/exercises" className="btn-primary text-sm">
-                Explore exercises <ArrowRight size={17} />
+              <Link to="/beginner-yoga-at-home" className="btn-primary text-sm">
+                Start with a pose <ArrowRight size={17} />
               </Link>
               <Link
-                to="/exercises?difficulty=Beginner"
+                to="/exercises"
                 className="text-sm font-semibold underline underline-offset-4"
               >
-                New to yoga?
+                Browse exercises
               </Link>
               <Link className="text-sm font-semibold underline underline-offset-4" to="/meditation-studio?group=plan">
                 Meditate with friends
@@ -126,6 +126,9 @@ export function HomePage() {
             <Photo src={images.heroMeditation} hero />
           </div>
         </section>
+        <nav aria-label="Quick practice guides" className="flex flex-wrap gap-2 mt-5">
+          {starts.map(group => <Link key={group.slug} to={'/'+group.slug} className="btn-secondary text-sm">{group.label}<ArrowUpRight size={15} aria-hidden="true"/></Link>)}
+        </nav>
         <section className="mt-14 sm:mt-20">
           <div className="flex flex-wrap justify-between items-end mb-6 gap-4">
             <div>
