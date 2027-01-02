@@ -83,7 +83,7 @@ const analytics = `<script>
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K9ZZR767"></script>`;
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-59QN58ND"></script>`;
 const adsense = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3887788320608127" crossorigin="anonymous"></script>';
 const paths = new Set(),
   titles = new Set();
