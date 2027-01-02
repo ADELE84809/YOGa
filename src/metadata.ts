@@ -3,8 +3,8 @@ import type { Course, Exercise } from './data/types';
 export const base = 'https://globalyogacourse.com';
 export const fixed: Record<string, [string, string]> = {
   '/': [
-    'Yoga, mobility and mindful movement',
-    'Explore yoga poses, guided sequences and short movement breaks. Build your own practice and track sessions on your device.',
+    'Free Yoga for Beginners, Poses & Meditation',
+    'Practise yoga at home with step-by-step poses, short mobility routines and a free meditation timer. Start alone or invite friends to practise together.',
   ],
   '/exercises': [
     'Exercise library',
@@ -40,7 +40,7 @@ export const fixed: Record<string, [string, string]> = {
   ],
   '/mobility-lab': ['Mobility check-in', 'Review movement preferences by body area and find mobility exercises.'],
   '/breathing-lab': ['Breathing timer', 'Follow an adjustable visual rhythm for a short breathing practice.'],
-  '/meditation-studio': ['Meditation timer', 'Choose a focus and set aside time for a quiet meditation session.'],
+  '/meditation-studio': ['Free Meditation Timer for Solo & Group Practice', 'Choose a three, five or ten minute meditation. Share a five-minute group timer with friends across time zones. No sign-up required.'],
   '/wellness-assessment': [
     'Wellness check-in',
     'Reflect on your energy, goals and daily routine before choosing a practice.',

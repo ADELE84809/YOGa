@@ -105,7 +105,7 @@ export function HomePage() {
               on <em className="text-[#456e48]">your mat.</em>
             </h1>
             <p className="text-base lg:text-lg leading-relaxed text-[#446055] max-w-[25rem]">
-              Choose from 503 individual movements and 4,654 guided pairs, or take a quiet breathing break.
+              Start yoga at home with step-by-step poses, short mobility routines and free guided practices.
             </p>
             <div className="flex flex-wrap items-center gap-5 mt-7">
               <Link to="/exercises" className="btn-primary text-sm">
@@ -116,6 +116,9 @@ export function HomePage() {
                 className="text-sm font-semibold underline underline-offset-4"
               >
                 New to yoga?
+              </Link>
+              <Link className="text-sm font-semibold underline underline-offset-4" to="/meditation-studio?group=plan">
+                Meditate with friends
               </Link>
             </div>
           </div>

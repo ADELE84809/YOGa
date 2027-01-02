@@ -1,5 +1,6 @@
 import { storage } from '@/services/storageService';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PageHeader, DemoModeBadge, Disclaimer } from '@/components/Shared';
 import { BreathingOrb } from '@/components/BreathingOrb';
 import { Timer } from '@/components/Timer';
@@ -150,7 +151,109 @@ export function BreathingLabPage() {
   );
 }
 
+function GroupTimer() {
+  const [params, setParams] = useSearchParams();
+  const [now, tick] = useState(0);
+  const [message, setMessage] = useState('');
+  const start = Number(params.get('group'));
+  const valid = Number.isSafeInteger(start) && start > 0 && start < 4102444800000;
+  useEffect(() => {
+    tick(Date.now());
+    if (!valid || Date.now() >= start + 300000) return;
+    const interval = setInterval(() => {
+      tick(Date.now());
+      if (Date.now() >= start + 300000) clearInterval(interval);
+    }, 500);
+    return () => clearInterval(interval);
+  }, [start, valid]);
+  const before = now < start;
+  const left = Math.max(0, Math.ceil((start + (before ? 0 : 300000) - now) / 1000));
+  const invite = 'https://globalyogacourse.com/meditation-studio?group=' + start;
+  return (
+    <div className="mx-auto max-w-xl glass p-6 text-center space-y-4">
+      <h2 className="font-display text-3xl">Five minutes together</h2>
+      {!valid ? (
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const time = new Date(String(new FormData(e.currentTarget).get('start'))).getTime();
+            if (!(time > Date.now() && time < 4102444800000)) return setMessage('Choose a future start time.');
+            setMessage('');
+            setParams({ group: String(time) });
+          }}
+        >
+          <p>
+            Choose a start time and send one link to your group. Everyone sees the same countdown in their own time
+            zone. No camera or sign-in.
+          </p>
+          <label className="block text-sm">
+            Start in your local time
+            <input
+              name="start"
+              type="datetime-local"
+              required
+              className="block max-w-full mx-auto mt-2 rounded-xl border p-3"
+            />
+          </label>
+          <button className="btn-primary">Create group link</button>
+        </form>
+      ) : (
+        now > 0 && (
+          <>
+            <p>
+              {new Date(start).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })} · your local
+              time
+            </p>
+            <p className="font-display text-5xl tabular-nums">
+              {left ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : 'Session ended'}
+            </p>
+            <p>
+              {before
+                ? 'Time until we begin. Leave this page open. The timer starts automatically.'
+                : left
+                  ? 'Settle into a comfortable position. Notice your natural breath. When your attention wanders, gently return.'
+                  : 'Take a moment before returning to your day.'}
+            </p>
+            {left > 0 && (
+              <button
+                className="btn-primary"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(invite);
+                    setMessage('Link copied. Share it with your group.');
+                  } catch {
+                    setMessage(invite);
+                  }
+                }}
+              >
+                Copy invitation link
+              </button>
+            )}
+            <button
+              className="block mx-auto underline"
+              onClick={() => {
+                setMessage('');
+                setParams({ group: 'plan' });
+              }}
+            >
+              Plan another time
+            </button>
+          </>
+        )
+      )}
+      <p role="status" className="break-all text-sm">
+        {message}
+      </p>
+      <button className="btn-secondary" onClick={() => setParams({})}>
+        Use solo timer
+      </button>
+    </div>
+  );
+}
+
 export function MeditationStudioPage() {
+  const [params, setParams] = useSearchParams();
   const [started, setStarted] = useState(false);
   const [duration, setDuration] = useState(300);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -170,11 +273,18 @@ export function MeditationStudioPage() {
     <div className="pb-20">
       <PageHeader
         title="Meditation Studio"
-        subtitle="Set a timer, read a short cue and take a few quiet minutes."
+        subtitle="Set a timer for yourself or share a quiet moment with friends."
         badge="Practice tool"
       />
       <div className="section-padding">
-        {!started ? (
+        {!started && !params.has('group') && (
+          <button className="btn-secondary mx-auto mb-6 block" onClick={() => setParams({ group: 'plan' })}>
+            Plan a group meditation
+          </button>
+        )}
+        {params.has('group') ? (
+          <GroupTimer />
+        ) : !started ? (
           <AssessmentFlow
             questions={questions}
             onComplete={(a) => {
@@ -204,8 +314,8 @@ export function MeditationStudioPage() {
             <div className="glass p-6 text-left">
               <h3 className="font-display font-semibold text-ink-800 mb-3">Guided Reflection</h3>
               <p className="text-sm text-ink-600">
-                Find a comfortable position. Close your eyes or soften your gaze. Breathe naturally. When your
-                mind wanders, gently bring attention back to your breath. No judgment — just return.
+                Find a comfortable position. Close your eyes or soften your gaze. Breathe naturally. When your mind
+                wanders, gently bring attention back to your breath. No judgment — just return.
               </p>
             </div>
             <button onClick={() => setStarted(false)} className="btn-secondary">
@@ -334,12 +444,10 @@ export function FocusStudioPage() {
           />
         </div>
         <div className="glass p-6">
-          <h3 className="font-display font-semibold text-ink-800 mb-3">
-            Movement break after your focus timer
-          </h3>
+          <h3 className="font-display font-semibold text-ink-800 mb-3">Movement break after your focus timer</h3>
           <p className="text-sm text-ink-600">
-            When the timer ends: 1 min shoulder rolls, 1 min seated spinal twist, 1 min standing side stretch,
-            30 sec eye palming. Then return to focus.
+            When the timer ends: 1 min shoulder rolls, 1 min seated spinal twist, 1 min standing side stretch, 30
+            sec eye palming. Then return to focus.
           </p>
         </div>
         <Disclaimer />
